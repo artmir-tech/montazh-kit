@@ -19,8 +19,9 @@ Claude, скрипты, разобранный эталонный ролик и 
 
 ## Как поставить (один раз)
 
-**1. Получить папку.** Артур добавит тебя в репозиторий на GitHub (придёт письмо-приглашение — принять). Потом в
-Терминале, по одной строке:
+**1. Получить папку.** Репозиторий: https://github.com/artmir-tech/montazh-kit (закрытый). Артур пригласил тебя
+(логин `tuykin`): приглашение придёт письмом и будет на https://github.com/artmir-tech/montazh-kit/invitations —
+принять. Потом в Терминале, по одной строке:
 
 ```bash
 brew install gh
@@ -30,13 +31,17 @@ brew install gh
 gh auth login
 ```
 
-(выбрать GitHub.com, HTTPS, войти через браузер)
+(выбрать GitHub.com, HTTPS, войти через браузер; на вопрос «Authenticate Git with your GitHub credentials?» — Yes)
 
 ```bash
-gh repo clone <логин-Артура>/montazh-kit ~/Монтаж
+gh auth setup-git
 ```
 
-Если Артур сделал репозиторий открытым, хватит одной строки: `git clone https://github.com/<логин-Артура>/montazh-kit.git ~/Монтаж`
+```bash
+gh repo clone artmir-tech/montazh-kit ~/Монтаж
+```
+
+Если Артур сделал репозиторий открытым, хватит одной строки: `git clone https://github.com/artmir-tech/montazh-kit.git ~/Монтаж`
 
 **2. Установить всё остальное — одна команда:**
 
