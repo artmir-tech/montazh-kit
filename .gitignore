@@ -1,0 +1,75 @@
+# Что НЕ кладём в репозиторий. В нём только свои тексты и скрипты (около 2 МБ).
+# Всё чужое и тяжёлое ставит tools/install.sh, видео и проекты у каждого свои.
+
+# --- чужие репозитории: их скачивает tools/install.sh на проверенных версиях
+/herk-edit-kit/
+/идеи/
+/tools/video-use/
+/tools/ffmpeg-skill/
+/tools/claude-video/
+/tools/b-roll-skills/
+/tools/motion-graphics-skills/
+/tools/claude-editing-skills/
+
+# --- окружения Python и Node, кеши
+.venv/
+.venv-*/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# --- ссылки на скиллы делает установщик; личные разрешения — у каждого свои
+/.claude/skills/
+/.claude/settings.local.json
+/.claude/worktrees/
+
+# --- видео и проекты владельца (у Анвара — свои)
+/проекты/
+
+# --- разборы чужих роликов: только текст (РЕЦЕПТ.md, АДАПТАЦИИ.md, инструкции/)
+/референсы/*/*
+!/референсы/*/*.md
+!/референсы/*/инструкции/
+
+# --- собранное на месте
+/серия/face_track
+/tools/install.log
+*.log
+
+# --- самопроверка: в репозитории только тестовый ролик и сама проверка
+/tools/selftest/*
+!/tools/selftest/test_take.mp4
+!/tools/selftest/самопроверка.sh
+!/tools/selftest/ЧИТАТЬ.md
+
+# --- старый черновик разрешений владельца (заменён .claude/settings.json)
+/tools/разрешения-для-монтажа.json
+
+# --- ключи и пароли не хранить никогда
+.env
+.env.*
+*.key
+*.pem
+
+# --- видео, звук и картинки — только в своих папках, не здесь
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4v
+*.mkv
+*.webm
+*.wav
+*.aif
+*.aiff
+*.caf
+*.m4a
+*.mp3
+*.flac
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.HEIC
+!/tools/selftest/test_take.mp4

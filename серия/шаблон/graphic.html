@@ -1,0 +1,15 @@
+<template>
+  <!-- Сцены графики ролика. Пишутся руками (чатом) по сценарию; образец — примеры/т3_удача_это_выбор/compositions/graphic.html.
+       Пока сцен нет, слой пустой и не мешает проверке и рендеру. -->
+  <style>
+    @font-face { font-family: "MontserratRU"; src: url("assets/fonts/Montserrat-VariableFont_wght.ttf"); font-weight: 100 900; }
+    @font-face { font-family: "JetBrainsRU"; src: url("assets/fonts/JetBrainsMono-full.woff2"); font-weight: 400; }
+    #root { position: absolute; inset: 0; font-family: "MontserratRU", sans-serif; color: #0a0808; }
+  </style>
+  <div id="root" data-composition-id="graphic" data-width="1080" data-height="1920"></div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["graphic"] = tl;
+  </script>
+</template>

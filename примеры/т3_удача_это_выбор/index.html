@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #f7eee1; }
+      #bg {
+        position: absolute; inset: 0; z-index: 1; background-color: #f7eee1;
+        background-image: linear-gradient(#e9e0d2 1.5px, transparent 1.5px), linear-gradient(90deg, #e9e0d2 1.5px, transparent 1.5px);
+        background-size: 90px 90px;
+      }
+      #blur-wrap { position: absolute; inset: 0; z-index: 3; opacity: 0; }
+      #blur-wrap video, #win-move video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      #dim { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; }
+      .shadow { position: absolute; z-index: 5; opacity: 0; box-shadow: 0 18px 50px rgba(70, 50, 30, 0.22), 0 2px 8px rgba(70, 50, 30, 0.1); }
+      #big-shadow { left: 72px; top: 990px; width: 936px; height: 890px; border-radius: 28px; }
+      #small-shadow { left: 72px; top: 1000px; width: 300px; height: 400px; border-radius: 22px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); }
+      #win-clip { position: absolute; inset: 0; z-index: 6; overflow: hidden; }
+      #win-move { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="43.733" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="graphic" data-composition-id="graphic" data-composition-src="compositions/graphic.html" data-start="0" data-duration="43.733" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <div id="blur-wrap">
+        <video id="clipblur" class="clip" data-start="0" data-duration="43.733" data-track-index="2" src="assets/clip_blur.mp4" muted playsinline></video>
+      </div>
+      <div id="dim"></div>
+      <div id="big-shadow" class="shadow"></div>
+      <div id="small-shadow" class="shadow"></div>
+      <div id="win-clip">
+        <div id="win-move">
+          <video id="clip" class="clip" data-start="0" data-duration="43.733" data-track-index="3" src="assets/clip.mp4" data-has-audio="true" playsinline></video>
+        </div>
+      </div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="43.733" data-track-index="4" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 7"></div>
+    </div>
+    <script>
+      // Кривая окна из рецепта: два кадра разгон, рывок, долгое торможение
+      function bez(x1, y1, x2, y2) {
+        const f = (a, b, u) => 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u;
+        return (t) => {
+          let lo = 0, hi = 1;
+          for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (f(x1, x2, m) < t) lo = m; else hi = m; }
+          return f(y1, y2, (lo + hi) / 2);
+        };
+      }
+      const WIN = bez(0.42, 0.05, 0.2, 1);
+      const MOVE = 16 / 30;
+      const FULL = "inset(0px 0px 0px 0px round 0px)";
+      const BIG = "inset(990px 72px 40px 72px round 28px)";
+      const SMALL = "inset(1000px 708px 520px 72px round 22px)";
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const go = (clip, x, y, s, t) => {
+        tl.to("#win-clip", { clipPath: clip, duration: MOVE, ease: WIN }, t);
+        tl.to("#win-move", { x, y, scale: s, duration: MOVE, ease: WIN }, t);
+      };
+      const place = (clip, x, y, s, t) => {
+        tl.set("#win-clip", { clipPath: clip }, t);
+        tl.set("#win-move", { x, y, scale: s }, t);
+      };
+            place(FULL, 0, 0, 1, 0);
+      tl.fromTo("#bg", { backgroundPosition: "0px 0px" }, { backgroundPosition: "43.733px 24.928px", duration: 43.733, ease: "none" }, 0);
+      place(SMALL, -76, 873, 0.46, 12.9);
+      tl.set("#big-shadow", { opacity: 0 }, 12.9);
+      tl.set("#small-shadow", { opacity: 1 }, 12.9);
+      go(BIG, 70, 714, 0.87, 16.87);
+      tl.to("#small-shadow", { opacity: 0, duration: 0.2, ease: "none" }, 16.87);
+      tl.to("#big-shadow", { opacity: 1, duration: 0.2, ease: "none" }, 16.87 + MOVE - 0.2);
+      go(FULL, 0, 0, 1, 32.49);
+      tl.to("#big-shadow", { opacity: 0, duration: 0.2, ease: "none" }, 32.49);
+      tl.set("#blur-wrap", { opacity: 1 }, 35.77);
+      tl.fromTo("#dim", { opacity: 0 }, { opacity: 0.33, duration: 11 / 30, ease: bez(0.18, 0, 0.25, 0.85) }, 35.77);
+      go(SMALL, -91, 873, 0.46, 35.77);
+      tl.to("#small-shadow", { opacity: 1, duration: 0.2, ease: "none" }, 35.77 + MOVE - 0.2);
+      tl.to("#win-clip", { opacity: 0, duration: 7 / 30, ease: "none" }, 40.07);
+      tl.to("#big-shadow", { opacity: 0, duration: 7 / 30, ease: "none" }, 40.07);
+      tl.to("#small-shadow", { opacity: 0, duration: 7 / 30, ease: "none" }, 40.07);
+      tl.to("#dim", { opacity: 0, duration: 7 / 30, ease: "none" }, 40.07);
+      tl.set("#blur-wrap", { opacity: 0 }, 40.07 + 7 / 30);
+      place("inset(1920px 0px 0px 0px round 0px)", 0, 0, 1, 41.3 - 0.02);
+      tl.set("#win-clip", { opacity: 1 }, 41.3 - 0.01);
+      tl.to("#win-clip", { clipPath: FULL, duration: MOVE, ease: WIN }, 41.3);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<template>
+  <style>
+    @font-face { font-family: "MontserratRU"; src: url("assets/fonts/Montserrat-VariableFont_wght.ttf"); font-weight: 100 900; }
+    @font-face { font-family: "JetBrainsRU"; src: url("assets/fonts/JetBrainsMono-full.woff2"); font-weight: 400; }
+    #root { position: absolute; inset: 0; font-family: "MontserratRU", sans-serif; color: #0a0808; }
+    .abs { position: absolute; }
+    .mono { position: absolute; left: 76px; font: 400 28px "JetBrainsRU", monospace; letter-spacing: 0.16em; color: #5b5651; }
+    .title { position: absolute; left: 72px; width: 880px; font-weight: 700; font-size: 78px; line-height: 1.14; letter-spacing: -0.01em; }
+    .mk { background: linear-gradient(#faecc1, #faecc1) no-repeat 0 60% / 0% 66%; }
+    .lead { position: absolute; left: 72px; width: 880px; font-weight: 700; font-size: 64px; line-height: 1.14; letter-spacing: -0.01em; white-space: nowrap; }
+    .huge { position: absolute; left: 72px; width: 900px; font-weight: 800; font-size: 104px; line-height: 1.12; letter-spacing: -0.02em; white-space: nowrap; }
+    .lbl { position: absolute; left: 262px; font-weight: 700; font-size: 40px; line-height: 1; color: #0a0808; }
+    #g-next-lbl { position: absolute; left: 590px; top: 722px; width: 260px; text-align: center; font-weight: 600; font-size: 30px; color: #6e6a61; }
+  </style>
+  <div id="root" data-composition-id="graphic" data-width="1080" data-height="1920">
+
+    <!-- Формат 1: маленькое окно и большой текст. «Удача — это выбор. Это принятие решения» -->
+    <div id="a" class="abs" style="inset:0">
+      <div id="a-mono" class="mono" style="top:290px">КОМПАС УДАЧИ</div>
+      <div id="a-1" class="lead" style="top:332px">Удача — это</div>
+      <div id="a-2" class="huge" style="top:420px"><span id="a-m" class="mk">выбор</span></div>
+      <div id="a-3" class="lead" style="top:580px">Это принятие решения</div>
+    </div>
+
+    <!-- Формат 3: половина экрана. Цепочка: тело чувствует, воля решает, шаг; впереди точки удачи -->
+    <div id="b" class="abs" style="inset:0">
+      <div id="g-mono" class="mono" style="top:236px">КОМПАС УДАЧИ</div>
+      <div id="g-title" class="title" style="top:278px">Удача это выбор</div>
+      <svg id="g-scene" class="abs" style="left:0;top:0;width:1080px;height:1920px;overflow:visible" viewBox="0 0 1080 1920">
+        <g id="g-chain">
+          <g stroke="#cfc8ba" stroke-width="5" stroke-dasharray="7 12" stroke-linecap="round">
+            <line x1="190" y1="568" x2="190" y2="642" /><line x1="190" y1="738" x2="190" y2="812" />
+          </g>
+          <circle id="g-n1" cx="190" cy="520" r="46" fill="#fdf8f3" stroke="#d9d2c4" stroke-width="7" />
+          <circle id="g-n2" cx="190" cy="690" r="46" fill="#fdf8f3" stroke="#d9d2c4" stroke-width="7" />
+          <circle id="g-n3" cx="190" cy="860" r="46" fill="#fdf8f3" stroke="#d9d2c4" stroke-width="7" />
+        </g>
+        <circle id="g-next" cx="720" cy="690" r="18" fill="#f3d578" />
+        <circle id="g-other" cx="860" cy="870" r="18" fill="#b9b4a9" />
+        <g id="g-fan" fill="#f3d578">
+          <circle id="g-f1" cx="850" cy="540" r="16" /><circle id="g-f2" cx="920" cy="650" r="16" /><circle id="g-f3" cx="870" cy="770" r="16" />
+        </g>
+        <g stroke="#f3d578" stroke-width="4" stroke-dasharray="5 9" stroke-linecap="round" fill="none">
+          <line id="g-fl1" x1="738" y1="680" x2="836" y2="552" /><line id="g-fl2" x1="740" y1="688" x2="902" y2="652" /><line id="g-fl3" x1="736" y1="700" x2="856" y2="762" />
+        </g>
+        <path id="g-path" d="M236 850 L702 700" fill="none" stroke="#226a89" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <path id="g-path2" d="M720 690 L920 650" fill="none" stroke="#226a89" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+        <g id="g-me">
+          <circle cx="0" cy="0" r="20" fill="#226a89" stroke="#f7eee1" stroke-width="5" />
+          <circle cx="0" cy="0" r="7" fill="#0a0808" />
+        </g>
+      </svg>
+      <div id="g-l1" class="lbl" style="top: 500px">тело чувствует</div>
+      <div id="g-l2" class="lbl" style="top: 670px">воля решает</div>
+      <div id="g-l3" class="lbl" style="top: 840px">шаг</div>
+      <div id="g-next-lbl">следующая точка</div>
+    </div>
+
+    <!-- Формат 6: заголовок на чистом фоне без лица, стык записей 7615 → 7618 -->
+    <div id="e" class="abs" style="inset:0">
+      <div id="e-mono" class="mono" style="top:1200px">КОМПАС УДАЧИ</div>
+      <div id="e-1" class="title" style="top:1242px;font-size:76px">Мне хочется собрать</div>
+      <div id="e-2" class="title" style="top:1330px;font-size:76px"><span id="e-m" class="mk">небольшую группу</span></div>
+    </div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    const appear = (sel, t, d = 7 / 30) =>
+      tl.fromTo(sel, { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.out" }, t);
+    const mark = (sel, t) =>
+      tl.fromTo(sel, { backgroundSize: "0% 66%" }, { backgroundSize: "100% 66%", duration: 11 / 30, ease: "power1.out" }, t);
+    const out = (sel, t, d = 5 / 30) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: d, ease: "power1.in" }, t);
+    const fill = (sel, t) =>
+      tl.to(sel, { fill: "#226a89", stroke: "#226a89", duration: 8 / 30, ease: "power2.out" }, t);
+    const CUT = 12.90, HALF = 16.87, GROW = 32.49, CLEAN = 40.07, RISE = 41.30;
+
+    // Всё, что появляется позже, в начале невидимо
+    tl.set(["#a", "#b", "#e"], { opacity: 0 }, 0);
+    tl.set(["#g-chain", "#g-l1", "#g-l2", "#g-l3", "#g-next", "#g-next-lbl", "#g-other", "#g-f1", "#g-f2", "#g-f3", "#g-fl1", "#g-fl2", "#g-fl3", "#g-me"], { opacity: 0 }, 0);
+    tl.set("#g-me", { x: 190, y: 860 }, 0);
+
+    // Резкая склейка: маленькое окно и большой текст. «Удача — это выбор» по словам
+    tl.set("#a", { opacity: 1 }, CUT);
+    appear("#a-mono", CUT + 0.05);
+    appear("#a-1", 13.08);
+    appear("#a-2", 13.9); mark("#a-m", 13.98);
+    // «Это принятие решения»
+    appear("#a-3", 15.6);
+    out("#a", HALF);
+
+    // Половина экрана: заголовок и заготовка из трёх узлов встают, пока окно растёт
+    tl.set("#b", { opacity: 1 }, HALF);
+    appear("#g-mono", HALF + 0.1); appear("#g-title", HALF + 0.15);
+    appear("#g-chain", HALF + 0.2);
+    // «Я чувствую своим телом»: узел 1
+    fill("#g-n1", 17.25); appear("#g-l1", 17.3);
+    // «где следующая точка»: впереди жёлтая точка
+    appear("#g-next", 19.44); appear("#g-next-lbl", 19.6);
+    // «Я принимаю решение своей волей»: узел 2
+    fill("#g-n2", 20.9); appear("#g-l2", 21.0);
+    // «в эту точку иду»: узел 3 и человек на нём
+    fill("#g-n3", 25.0); appear("#g-l3", 25.1); appear("#g-me", 25.1);
+    // «или в другую»: вторая, серая возможность
+    appear("#g-other", 25.36);
+    // «сделал шаг»: человек переходит к жёлтой точке, за ним бирюзовый след
+    tl.to("#g-me", { x: 720, y: 690, duration: 0.7, ease: "power2.inOut" }, 28.32);
+    tl.to("#g-path", { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, 28.32);
+    // «несколько удачных открывается»: три новые точки впереди, по одной
+    appear("#g-fl1", 30.52, 3 / 30); appear("#g-f1", 30.6);
+    appear("#g-fl2", 30.75, 3 / 30); appear("#g-f2", 30.83);
+    appear("#g-fl3", 30.98, 3 / 30); appear("#g-f3", 31.06);
+    // «и я ещё делаю шаг»: ещё шаг, к одной из них
+    tl.to("#g-me", { x: 920, y: 650, duration: 0.55, ease: "power2.inOut" }, 31.89);
+    tl.to("#g-path2", { strokeDashoffset: 0, duration: 0.55, ease: "power2.inOut" }, 31.89);
+    // Конец мысли: всё гаснет вместе, окно в это время растёт
+    out("#b", GROW, 6 / 30);
+
+    // Стык записей: живой кадр растворился в чистый фон, заголовок по словам, потом запись поднимается снизу
+    tl.set("#e", { opacity: 1 }, CLEAN);
+    appear("#e-mono", CLEAN + 0.1);
+    appear("#e-1", 40.25);
+    appear("#e-2", 40.95); mark("#e-m", 41.0);
+    out("#e", RISE + 0.1, 8 / 30);
+    window.__timelines["graphic"] = tl;
+  </script>
+</template>
