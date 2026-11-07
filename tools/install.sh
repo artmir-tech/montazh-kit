@@ -128,6 +128,7 @@ step "7/11 готовые стили рилсов (claude-editing-skills, сво
 CK="$T/claude-editing-skills/kit"
 [ -x "$CK/.venv/bin/python" ] || uv venv --quiet --seed --python 3.12 "$CK/.venv"
 bash "$CK/setup.sh" --cutout
+echo "(ключ Groq не нужен: текст речи для этих стилей делает GigaAM — см. CLAUDE.md, «Распознавание речи»)"
 "$CK/.venv/bin/python" -c "import numpy, PIL, onnxruntime; print('kit ok')"
 
 step "8/11 talking-head-b-roll (playwright-core) и watch (yt-dlp)"
@@ -150,10 +151,10 @@ done
 
 step "10/11 face_track (лицо в кадре), шрифт Montserrat, музыка"
 if [ ! -x "$M/серия/face_track" ] || [ "$M/серия/face_track.swift" -nt "$M/серия/face_track" ]; then
-  swiftc -O "$M/серия/face_track.swift" -o "$M/серия/face_track"
+  swiftc -O -suppress-warnings "$M/серия/face_track.swift" -o "$M/серия/face_track"
 fi
 echo "ok face_track собран"
-if ls "$HOME/Library/Fonts"/Montserrat* /Library/Fonts/Montserrat* >/dev/null 2>&1; then
+if compgen -G "$HOME/Library/Fonts/Montserrat*" >/dev/null || compgen -G "/Library/Fonts/Montserrat*" >/dev/null; then
   echo "Montserrat уже есть"
 else
   mkdir -p "$HOME/Library/Fonts"
