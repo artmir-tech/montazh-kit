@@ -111,7 +111,11 @@ step "5/11 video-use (Python 3.12)"
 
 step "6/11 Herk Edit Kit и HyperFrames 0.7.109 (npm)"
 cd "$M/herk-edit-kit"
-npm ci --no-audit --no-fund
+if [ "$(node_modules/.bin/hyperframes --version 2>/dev/null || true)" = "0.7.109" ] && [ -f node_modules/.package-lock.json ] && ! [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  echo "пакеты Herk уже стоят — не переустанавливаю"
+else
+  npm ci --no-audit --no-fund
+fi
 npm run setup
 npm test
 "$M/herk-edit-kit/node_modules/.bin/hyperframes" --version
@@ -124,7 +128,7 @@ bash "$CK/setup.sh" --cutout
 
 step "8/11 talking-head-b-roll (playwright-core) и watch (yt-dlp)"
 cd "$M"
-npm ci --no-audit --no-fund
+if [ -d node_modules/playwright-core ] && [ -f node_modules/.package-lock.json ] && ! [ package-lock.json -nt node_modules/.package-lock.json ]; then echo "playwright-core уже стоит"; else npm ci --no-audit --no-fund; fi
 if [ -d "/Applications/Google Chrome.app" ]; then echo "Chrome есть"; else npx --yes playwright install chromium; fi
 python3 "$T/claude-video/skills/watch/scripts/setup.py" --check && echo "watch ok" || warn "watch: проверка не прошла (python3 $T/claude-video/skills/watch/scripts/setup.py --check)"
 
