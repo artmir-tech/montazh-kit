@@ -40,7 +40,11 @@ NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]')
 FULL="$(brew --prefix)/opt/ffmpeg-full/bin"
 mkdir -p "$HOME/.local/bin"
 for b in ffmpeg ffprobe; do
-  [ -e "$HOME/.local/bin/$b" ] || { ln -s "$FULL/$b" "$HOME/.local/bin/$b"; echo "ссылка ~/.local/bin/$b → ffmpeg-full"; }
+  if [ -L "$HOME/.local/bin/$b" ] && [ ! -e "$HOME/.local/bin/$b" ]; then
+    warn "~/.local/bin/$b — битая ссылка, не трогаю (поправить: ln -sfn $FULL/$b ~/.local/bin/$b)"
+  elif [ ! -e "$HOME/.local/bin/$b" ]; then
+    ln -s "$FULL/$b" "$HOME/.local/bin/$b"; echo "ссылка ~/.local/bin/$b → ffmpeg-full"
+  fi
 done
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;
@@ -57,7 +61,7 @@ step "2/11 скачиваю чужие скиллы на проверенных 
 # даже если в самом репозитории с тех пор что-то поменялось.
 fetch() {
   local url="https://github.com/$1" dir="$2" want="$3" head
-  head=$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)
+  head=$(git -C "$dir" rev-parse -q --verify HEAD 2>/dev/null || true)
   if [ "$head" = "$want" ]; then echo "ok $1 ${want:0:7} (уже стоит)"; return; fi
   if [ ! -d "$dir/.git" ]; then
     mkdir -p "$dir"; git -C "$dir" init -q; git -C "$dir" remote add origin "$url"
@@ -68,8 +72,8 @@ fetch() {
     fi
   fi
   # проверенного коммита больше нет на GitHub или в папке свои правки — ставим, что есть, и предупреждаем
-  if [ -z "$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)" ]; then
-    git -C "$dir" fetch -q --depth 1 origin HEAD && git -C "$dir" checkout -q FETCH_HEAD
+  if [ -z "$(git -C "$dir" rev-parse -q --verify HEAD 2>/dev/null || true)" ]; then
+    git -C "$dir" fetch -q --depth 1 origin HEAD && git -C "$dir" -c advice.detachedHead=false checkout -q FETCH_HEAD
   fi
   warn "$1: не удалось встать на проверенную версию ${want:0:7}, стоит $(git -C "$dir" rev-parse --short HEAD)."
 }
@@ -152,6 +156,7 @@ echo "ok face_track собран"
 if ls "$HOME/Library/Fonts"/Montserrat* /Library/Fonts/Montserrat* >/dev/null 2>&1; then
   echo "Montserrat уже есть"
 else
+  mkdir -p "$HOME/Library/Fonts"
   cp "$M/серия/шрифты/Montserrat-VariableFont_wght.ttf" "$HOME/Library/Fonts/" && echo "Montserrat поставлен в ~/Library/Fonts"
 fi
 LOOP="/Library/Audio/Apple Loops/Apple/01 Hip Hop/Stealth Synth Pad.caf"
