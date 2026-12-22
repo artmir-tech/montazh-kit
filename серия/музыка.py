@@ -41,6 +41,7 @@ FP = _ffmpeg('ffprobe')
 GA = [os.path.join(SYS, 'tools', '.venv-gigaam', 'bin', 'python'), os.path.join(SYS, 'tools', 'gigaam_words.py')]
 GA_ENV = dict(os.environ, PATH=os.path.dirname(FF) + ':' + os.environ.get('PATH', ''))   # распознаванию — тот же ffmpeg
 SR = 48000
+RESTS = float(os.environ.get('MUSIC_RESTS', 0))      # ритмичный трек с паузами между аккордами: MUSIC_RESTS=0.4; для ровного фона 0
 XFADE = 1.5            # стыки лупа: S-кроссфейд (hsin), с
 HIGHPASS = 120         # срез низа у музыки, Гц (голос не трогаем)
 FADE_IN = 1.5          # вход музыки (половина синуса), с
@@ -391,7 +392,12 @@ def main(folder, trial=False, again=False):
     cen = (st + win / 2) / SR
     med = np.median(M)
     r100 = np.array([lufs(bk[s:s + SR // 10]) for s in range(0, len(bk) - SR // 10, SR // 10)])
-    ok(hole <= 0 and r100.min() > med - 12, f'подложка до конца ролика без дыр: самое тихое место {r100.min() - med:+.1f} дБ к середине', True)
+    run_len = longest = 0      # самый длинный провал ниже −12 дБ к середине, в шагах по 0,1 с
+    for v in r100:
+        run_len = run_len + 1 if v <= med - 12 else 0
+        longest = max(longest, run_len)
+    ok(hole <= 0 and longest / 10 <= RESTS + 1e-6, f'подложка до конца ролика без дыр: самое тихое место {r100.min() - med:+.1f} дБ к середине, '
+       f'самый длинный провал {longest / 10:.1f} с (можно до {RESTS:.1f})', True)
     spread = np.percentile(M, 95) - np.percentile(M, 5)
     seam_dev = [round(float(np.mean(M[(cen >= s) & (cen <= s + XFADE)]) - med), 2) for s in seams if s + XFADE < dur]
     d2 = np.abs(bed[2:] - 2 * bed[1:-1] + bed[:-2]).max(1)
