@@ -16,14 +16,33 @@ step() { echo; echo "=== $(date +%H:%M:%S) $*"; }
 stop() { echo; echo "СТОП: $*"; exit 1; }
 warn() { echo "ВНИМАНИЕ: $*"; WARN+=("$*"); }
 WARN=()
+# окружение Python от Intel на Маке с процессором Apple (осталось от старого Homebrew) — убрать в сторону, создать заново
+intel_venv() {
+  local v="$1"
+  if [ "$(uname -m)" = "arm64" ] && [ -x "$v/bin/python" ] && ! file -L "$v/bin/python" | grep -q arm64; then
+    mv "$v" "$(dirname "$v")/старые_$(basename "$v")-intel-$(date +%s)"; echo "окружение $v было для Intel — убрал в сторону"
+  fi
+}
 
 step "0/11 проверяю Мак: папка системы $M"
 [ "$(uname)" = "Darwin" ] || stop "система рассчитана на Mac (macOS)."
 xcode-select -p >/dev/null 2>&1 || stop "нет инструментов разработчика Apple. Выполни в Терминале: xcode-select --install — дождись окна установки, потом запусти этот скрипт снова."
+# Мак на процессоре Apple: брать родной Homebrew (/opt/homebrew), а не старый от Intel (/usr/local, через Rosetta)
+if [ "$(uname -m)" = "arm64" ] && [ -x /opt/homebrew/bin/brew ]; then eval "$(/opt/homebrew/bin/brew shellenv)"; fi
 if ! command -v brew >/dev/null 2>&1; then
   for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do [ -x "$b" ] && eval "$("$b" shellenv)"; done
 fi
 command -v brew >/dev/null 2>&1 || stop "нет Homebrew. Поставь одной строкой с сайта https://brew.sh (команда «Install Homebrew»), закрой и открой Терминал и запусти этот скрипт снова."
+if [ "$(uname -m)" = "arm64" ] && [ "$(brew --prefix)" = "/usr/local" ]; then
+  stop "Мак на процессоре Apple, а Homebrew старый, от Intel (/usr/local): он собирает всё из исходников и падает. Поставь родной Homebrew: в Терминале выполни sudo mkdir -p /opt/homebrew && sudo chown -R \$(whoami):admin /opt/homebrew && git clone https://github.com/Homebrew/brew /opt/homebrew — и запусти этот скрипт снова."
+fi
+# программы от Intel (/usr/local/bin) не должны перебивать родные
+for f in git uv node; do
+  p=$(command -v "$f" 2>/dev/null || true)
+  if [ -n "$p" ] && [ "$(uname -m)" = "arm64" ] && file -L "$p" | grep -q 'x86_64' && ! file -L "$p" | grep -q arm64; then
+    echo "$f ($p) — версия для Intel, ставлю родную"; brew install "$f"; hash -r
+  fi
+done
 FREE_GB=$(df -g "$M" | awk 'NR==2{print $4}')
 [ "${FREE_GB:-0}" -ge 6 ] || stop "на диске свободно ${FREE_GB} ГБ, нужно хотя бы 6."
 case "$M" in *" "*) warn "в пути к папке системы есть пробел ($M). Работать будет, но лучше держать её в ~/Монтаж.";; esac
@@ -104,12 +123,14 @@ broken=$(find . -maxdepth 1 -type l ! -exec test -e {} \; -print | tr '\n' ' ')
 echo "скиллов в .claude/skills: $(ls -1 | wc -l | tr -d ' ') (ожидается 42)"
 
 step "4/11 GigaAM — распознавание речи на Маке (Python 3.12)"
+intel_venv "$T/.venv-gigaam"
 [ -x "$T/.venv-gigaam/bin/python" ] || uv venv --quiet --python 3.12 "$T/.venv-gigaam"
 uv pip install --quiet --python "$T/.venv-gigaam/bin/python" \
   "gigaam[torch] @ git+https://github.com/salute-developers/GigaAM@7447938d791c4f3e643386ee22c33777004293a5"
 "$T/.venv-gigaam/bin/python" -c "import gigaam, torch, numpy; print('gigaam ok, torch', torch.__version__)"
 
 step "5/11 video-use (Python 3.12)"
+intel_venv "$T/video-use/.venv"
 (cd "$T/video-use" && uv sync --quiet --python 3.12)
 "$T/video-use/.venv/bin/python" -c "import librosa, matplotlib, PIL; print('video-use ok')"
 
@@ -126,6 +147,7 @@ npm test
 
 step "7/11 готовые стили рилсов (claude-editing-skills, своё окружение kit/.venv)"
 CK="$T/claude-editing-skills/kit"
+intel_venv "$CK/.venv"
 [ -x "$CK/.venv/bin/python" ] || uv venv --quiet --seed --python 3.12 "$CK/.venv"
 bash "$CK/setup.sh" --cutout
 echo "(ключ Groq не нужен: текст речи для этих стилей делает GigaAM — см. CLAUDE.md, «Распознавание речи»)"

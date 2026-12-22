@@ -6,6 +6,7 @@
 #
 # план_экранов.json:
 # {
+#  "caption_top": 1290,   # верх плашки подписи; при крупном лице ниже, чтобы не закрыть подбородок
 #  "duration": 45.2, "mono": "НАЗВАНИЕ СЕРИИ",   # моно-строка над текстом карточек (прописные)
 #  "states": [   # по порядку, время в ролике (с); x,y,s — положение кадра в окне (по лицу), для FULL не нужны
 #    {"t": 12.9,  "to": "SMALL", "how": "cut",     "x": -76, "y": 873, "s": 0.46},   # резкая склейка в кремовый мир
@@ -155,6 +156,17 @@ index=f'''<!DOCTYPE html>
 open('../index.html','w').write(index)
 
 # ---------- captions.html ----------
+# Высота подписи: поле caption_top (по умолчанию 1290). Сверка с лицом: плашка должна быть ниже подбородка (лицо.csv, раз в 1 с).
+CT=P.get('caption_top',1290)
+if os.path.exists('лицо.csv'):
+    import csv
+    for r in csv.DictReader(open('лицо.csv')):
+        if not r['x']: continue
+        t=float(r['t']);z=[s for s in P['states'] if s['t']<=t]
+        z=z[-1] if z else {'to':'FULL'}
+        if z['to']!='FULL' or not any(c['t']<=t<c['end'] for c in P.get('captions',[])): continue
+        chin=(float(r['y'])+float(r['h'])/2)*1920*z.get('s',1)+z.get('y',0)
+        if chin+20>CT: print(f'ПОДПИСЬ НА ЛИЦЕ: {t:.0f} с, подбородок y {chin:.0f}, плашка с y {CT}; нужен caption_top от {chin+20:.0f}')
 rows=[];js=[]
 for i,c in enumerate(P.get('captions',[])):
     cid=f'c{i+1}';mid=f'c{i+1}m'
@@ -220,7 +232,7 @@ cap=f'''<template>
     @font-face {{ font-family: "MontserratRU"; src: url("assets/fonts/Montserrat-VariableFont_wght.ttf"); font-weight: 100 900; }}
     @font-face {{ font-family: "JetBrainsRU"; src: url("assets/fonts/JetBrainsMono-full.woff2"); font-weight: 400; }}
     #root {{ position: absolute; inset: 0; font-family: "MontserratRU", sans-serif; color: #0a0808; }}
-    .row {{ position: absolute; left: 110px; width: 860px; top: 1290px; display: flex; justify-content: center; }}
+    .row {{ position: absolute; left: 110px; width: 860px; top: {CT}px; display: flex; justify-content: center; }}
     .plate {{ background: #f7eee1; border-radius: 18px; padding: 18px 30px; font-weight: 700; font-size: 54px; line-height: 1.2; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.2); white-space: nowrap; }}
     .plate.her {{ background: #0a0808; color: #f7eee1; }}
     .pm {{ background: linear-gradient(#f3d578, #f3d578) no-repeat 0 60% / 0% 70%; }}
