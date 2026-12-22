@@ -199,6 +199,10 @@ def load_model(name: str, device: str | None):
     warnings.filterwarnings("ignore")
     import inspect
     import gigaam
+    import torch
+    # torch 2.16 on Apple Silicon: the oneDNN LSTM in the RNNT decoder fails with
+    # "could not create a primitive"; the plain CPU kernel works and gives the same text.
+    torch.backends.mkldnn.enabled = False
     model = gigaam.load_model(name, device=device) if device else gigaam.load_model(name)
     if "word_timestamps" not in inspect.signature(model.transcribe).parameters:
         sys.exit("this gigaam has no word timestamps (PyPI 0.1.x); install the GitHub version: "
